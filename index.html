@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>الآيفا صانعي الوحوش</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700&display=swap" rel="stylesheet">
+<style>
+body {
+  margin:0; padding:0;
+  font-family: 'Cairo', sans-serif;
+  background: #000;
+  color: #fff;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  position: relative;
+}
+
+/* النجوم الذهبية */
+#stars { position: fixed; top:0; left:0; width:100%; height:100%; z-index:0; pointer-events:none; }
+.star { position:absolute; width:6px; height:6px; background: gold; border-radius:50%; opacity:0.8; animation: twinkle 2s infinite alternate; }
+.star.glow { animation: glow 1.5s infinite alternate; }
+@keyframes twinkle { 0% { opacity:0.3; transform: scale(0.8); } 50% { opacity:1; transform: scale(1.2); } 100% { opacity:0.3; transform: scale(0.8); } }
+@keyframes glow { 0% { box-shadow: 0 0 5px gold; opacity:0.5;} 50% { box-shadow: 0 0 20px gold; opacity:1;} 100% { box-shadow: 0 0 5px gold; opacity:0.5;} }
+
+/* إطار علوي وسفلي */
+#top-bar, #bottom-bar {
+  position: fixed; left:0; width:100%; text-align:center; z-index:5; font-size:28px; font-weight:700;
+  background: #000; color: gold; padding:15px; text-shadow:2px 2px 8px #000;
+}
+#top-bar { top:0; border-bottom:3px solid gold; }
+#bottom-bar { bottom:0; border-top:3px solid gold; }
+
+/* الحاوية الرئيسية */
+#main-container { position: relative; width:90%; max-width:750px; text-align:center; z-index:3; margin: 100px 0; }
+
+/* النصوص */
+h1 { font-size:48px; font-weight:700; margin-bottom:20px; color:#fff; text-shadow: 2px 2px 8px #000; }
+p { font-size:24px; font-weight:700; margin-bottom:20px; color:#fff; }
+
+/* الأزرار */
+.btn { font-size:22px; font-weight:700; padding:14px 30px; margin:15px; border:3px solid gold; border-radius:12px; cursor:pointer; background: rgba(0,0,0,0.7); color:#fff; transition:0.3s; }
+.btn:hover { transform: scale(1.05); }
+.btn:active { transform: scale(0.95); }
+
+/* واجهة البداية */
+#start-screen { display:flex; flex-direction: column; align-items:center; justify-content:center; gap:20px; }
+#start-screen h1 { font-size:52px; }
+#start-screen p { font-size:28px; }
+
+/* واجهة كتابة الاسم */
+input[type="text"] {
+  padding: 12px; font-size:24px; width:70%;
+  border:3px solid gold; border-radius:12px; margin-top:20px;
+  text-align:center; background: rgba(0,0,0,0.7); color:#fff;
+}
+
+/* إطار الأسئلة */
+#question-frame {
+  position: relative;
+  background: #000;
+  color: #fff;
+  padding:40px 25px;
+  border-radius:20px;
+  border:5px solid gold;
+  box-shadow:0 0 15px rgba(255,215,0,0.5);
+  margin-bottom:20px;
+  min-height:160px;
+  text-align:center;
+  font-size:26px;
+  transition: 1s;
+}
+#question-frame.glow { box-shadow: 0 0 40px gold, 0 0 80px gold; transition:1s; }
+
+/* عنوان فوق الإطار */
+#frame-title { font-size:28px; font-weight:700; color:#fff; text-shadow:2px 2px 12px #000; margin-bottom:15px; }
+
+/* دبوس ذهبي كبير */
+#pin { position: absolute; top:-18px; right:10px; font-size:36px; }
+
+/* توقيع أسفل الإطار */
+.signature { margin-top:15px; font-size:20px; font-weight:700; color:#fff; text-align:center; }
+
+/* نص بيرس عند ظهور النتيجة */
+#berst-text { margin-bottom:10px; font-size:22px; font-weight:700; color:gold; text-align:center; display:none; }
+
+/* نتيجة الاختبار */
+#result {
+  margin-top:20px; padding:25px;
+  border:4px solid gold; border-radius:15px;
+  background: rgba(0,0,0,0.7);
+  color:#fff;
+  transition:1s;
+}
+
+/* زر إعادة اللعبة */
+#replayBtn { display:none; margin-top:20px; }
+</style>
+</head>
+<body>
+<div id="stars"></div>
+
+<div id="top-bar">وحوش الآيفا</div>
+<div id="bottom-bar">هل تستحق أن تكون الوحش القادم؟</div>
+
+<div id="main-container">
+  <!-- واجهة البداية -->
+  <div id="start-screen">
+    <h1>هل أنتَ مؤهل لتكون عضوا في الآيفا؟</h1>
+    <p>اكتشف ذلك</p>
+    <button class="btn" id="startBtn">ابدأ اللعبة</button>
+  </div>
+
+  <!-- واجهة كتابة الاسم -->
+  <div id="name-screen" style="display:none;">
+    <h1>إسم الوحش:</h1>
+    <input type="text" id="playerName" placeholder="اكتب اسمك هنا"><br>
+    <button class="btn" id="enterNameBtn">ابدأ</button>
+  </div>
+
+  <!-- واجهة الأسئلة -->
+  <div id="quiz-screen" style="display:none;">
+    <div id="frame-title">وحوش الآيفا</div>
+    <div id="question-frame">
+      <div id="pin">📌</div>
+      <div id="question"></div>
+    </div>
+    <div id="buttons">
+      <button class="btn" id="yesBtn">نعم</button>
+      <button class="btn" id="noBtn">لا</button>
+    </div>
+    <div id="result"></div>
+    <div id="berst-text">بيرس تتمنى أنكم استمتعتم باللعبة</div>
+    <button class="btn" id="replayBtn">أعد اللعب</button>
+    <div class="signature">صنع من قبل بيرس</div>
+  </div>
+</div>
+
+<script>
+// إنشاء النجوم
+const starsContainer=document.getElementById('stars');
+for(let i=0;i<40;i++){
+  const star=document.createElement('div');
+  star.className='star';
+  star.style.top=Math.random()*100+'%';
+  star.style.left=Math.random()*100+'%';
+  star.style.width=(5+Math.random()*5)+'px';
+  star.style.height=star.style.width;
+  star.style.animationDuration=(1+Math.random()*2)+'s';
+  starsContainer.appendChild(star);
+}
+
+// الأسئلة
+const questions=[
+"عندما تنظر للمرآة ترى الشيطان؟",
+"هل رأيت في صمتك علامة أن شيئًا بداخلّك يتغيّر؟",
+"فقدان الشفقة يجعل اتخاذ القرار أسهل؟",
+"هل شعرت بتعاطفٍ أقل تجاه من يخطئون مرارًا وتكرارًا؟",
+"تفضل العقل على العاطفة في مواقف الخطر؟",
+"الأخوة مجرد كذبة، تتفق؟",
+"يمكنك الاستمرار في أداء مهمة رغم رؤية ألم الآخرين؟",
+"المشاعر تعني الضعف، تتفق؟",
+"تضغط نفسيا على شخص لمعرفة حدوده؟",
+"تفكر في طرق لطيفة لإغلاق فم أحدهم للأبد؟",
+"تراقب ردة فعل الآخرين على كلمة قاسية لتعرف مدى تحمّلهم؟",
+"إخفاء مشاعرك خلف قناع ذهبي يلائمك؟",
+"تشعر باللذة عندما يحدق بك شخص بارتباك خوفًا من قرارك؟",
+"قتل أخ لكَ ليس بتلك الصعوبة؟",
+"فكرت في جعل حادث يبدو عرضيًا ليخدم غرضك؟",
+"التقييم بالقدرة لا بالإنسانية؟",
+"تشعر بالرضى حين ترى إنسانًا ينهار بسببك؟",
+"تفضل أن تكون الشرير في القصة على أن تكون البطل الذي يقدسه الجميع؟",
+"عندما يتوسّل أحدهم الرحمة ستغلق نافذتك و تترك صوته يتلاشى في الظلام؟",
+"البقاء مع عقلك لفترة فكرة سيئة؟",
+"العيش أسوء من الموت، تتفق؟",
+"هل تستعمل الكذب الهادئ لكسب ثقة أحدهم؟",
+"لو قرر وحوش الآيفا الانقلاب على المؤسسين، هل ستوفر لهم الأسلحة؟",
+"العائلة مجرد اسم؟",
+"هل تمنيت أن تمحو دم أحدهم من دمك كي لا يبقى فيك أثره؟",
+"هل أنت مستعد لتترك إنسانيتك و تصبح وحشا للآيفا؟"
+];
+
+let playerName="", currentQuestion=0, answers=[];
+
+const startScreen=document.getElementById('start-screen');
+const nameScreen=document.getElementById('name-screen');
+const quizScreen=document.getElementById('quiz-screen');
+const questionEl=document.getElementById('question');
+const resultEl=document.getElementById('result');
+const berstText=document.getElementById('berst-text');
+const questionFrame=document.getElementById('question-frame');
+const yesBtn=document.getElementById('yesBtn');
+const noBtn=document.getElementById('noBtn');
+const enterNameBtn=document.getElementById('enterNameBtn');
+const playerNameInput=document.getElementById('playerName');
+const startBtn=document.getElementById('startBtn');
+const replayBtn=document.getElementById('replayBtn');
+
+startBtn.addEventListener('click',()=>{ startScreen.style.display='none'; nameScreen.style.display='block'; });
+enterNameBtn.addEventListener('click',()=>{ const name=playerNameInput.value.trim(); if(name===""){alert("من فضلك اكتب اسمك!"); return;} playerName=name; nameScreen.style.display='none'; quizScreen.style.display='block'; showQuestion(); });
+
+function showQuestion(){ if(currentQuestion<questions.length){ questionEl.textContent=questions[currentQuestion]; questionEl.style.display='block'; resultEl.style.display='none'; berstText.style.display='none'; replayBtn.style.display='none'; questionFrame.classList.remove('glow'); } else{ showResult(); } }
+
+yesBtn.addEventListener('click',()=>{answers.push(true); currentQuestion++; showQuestion();});
+noBtn.addEventListener('click',()=>{answers.push(false); currentQuestion++; showQuestion();});
+
+function showResult(){
+  questionEl.style.display='none';
+  document.getElementById('buttons').style.display='none';
+  resultEl.style.display='block';
+  berstText.style.display='block';
+  replayBtn.style.display='inline-block';
+  questionFrame.classList.add('glow');
+
+  const yesCount=answers.filter(a=>a===true).length;
+  const noCount=answers.filter(a=>a===false).length;
+  let title=""; let analysis="";
+  if(yesCount===questions.length){title=playerName+"، أنتَ صديق فارسيا المفضل"; analysis="لست إنسانًا بل عاصفة سوداء، دمك لزج بقدر ما هو حي. تبتسم والموت ينحني لك، كل ما حولك يتحطم كزجاج بين أصابعك. أنتَ طعنة تمشي على قدمين.";}
+  else if(yesCount>noCount){title=playerName+"، أنتَ وحش الآيفا القادم"; analysis="فيك بقايا إنسان لكنك تتلذذ بدموعه. قلبك نصفه حديد ونصفه رماد، والهاوية تعرف اسمك منذ زمن.";}
+  else if(yesCount===noCount){title=playerName+"، أنتَ إبن آزاريا إيفيريا"; analysis="نصفك ملاك ضائع، نصفك قاتل مبتسم. قلبك قناع مزدوج، حين يراك الناس لا يعرفون إن كنتَ المنقذ أم الجلاد. إنك تعيش بين الحافتين.";}
+  else if(noCount===questions.length){title=playerName+"، أنتَ بريء من أن يفكروا بإختطافك أصلا"; analysis="عذريتك النفسية تُربك حتى الظلال. أنتَ ماء صافٍ في أرض ملعونة، لا تفهم الدم ولا تعرف السيف. مكانك ليس هنا، ولن يكون أبدًا.";}
+  else{title=playerName+"، تحتاج بعض الدروس عند أخيل وستكون مؤهلا"; analysis="فيك الشر والخير، لكنك تتعلم سريعًا. هذه البداية فقط، وحوش الآيفا تراقبك.";}
+  resultEl.innerHTML="<h1>"+title+"</h1><p>"+analysis+"</p>";
+}
+
+// إعادة اللعبة
+replayBtn.addEventListener('click',()=>{
+  currentQuestion=0;
+  answers=[];
+  quizScreen.style.display='none';
+  startScreen.style.display='flex';
+});
+</script>
+</body>
+</html>
